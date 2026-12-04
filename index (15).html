@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#8e0f19">
+<title>Rizcapx Card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bgfx"></div>
+
+<!-- ================= MENU UTAMA ================= -->
+<section id="s-menu" class="screen">
+  <div class="mtop">
+    <div class="online" id="onlinePill"><i></i><span id="onlineTxt">Menghubungkan…</span></div>
+    <div class="agrp">
+      <button class="ib" id="btnSfx" onclick="toggleSfx()" aria-label="Efek suara">🔊</button>
+      <button class="ib" id="btnMus" onclick="toggleMusic()" aria-label="Musik">🎵</button>
+    </div>
+  </div>
+  <div class="hero">
+    <div class="hero-cards" id="heroCards"></div>
+    <h1 class="logo">RIZCAPX</h1>
+    <div class="ribbon">CARD</div>
+    <p class="tag">PLAY SMART. CHANGE THE GAME.</p>
+  </div>
+  <div class="profile">
+    <div class="av" id="profAv">?</div>
+    <div class="grow">
+      <input id="nameIn" class="pname" maxlength="12" placeholder="Ketik namamu ✏️">
+      <div style="margin-top:6px"><span class="chip" id="ratingChip"></span></div>
+    </div>
+  </div>
+  <button class="bigplay" onclick="openMode('casual')"><b>▶ MAIN CEPAT</b><span>Casual · langsung dapat lawan</span></button>
+  <div class="mgrid">
+    <button class="tile" style="--t1:#ff6b6b;--t2:#d4142a;--t3:#7a0010" onclick="openMode('ranked')"><div class="ic">🏆</div><b>Ranked</b><span>Naikkan rating</span></button>
+    <button class="tile" style="--t1:#6aa8ff;--t2:#1f5fd1;--t3:#0d3a8a" onclick="openMode('private')"><div class="ic">🔑</div><b>Private</b><span>Main bareng teman</span></button>
+    <button class="tile" style="--t1:#c99bff;--t2:#7a35e8;--t3:#3b0d87" onclick="openMode('ai')"><div class="ic">🤖</div><b>Vs AI</b><span>Latihan offline</span></button>
+  </div>
+  <div class="mfoot"><button class="chip" onclick="openModal('m-rules')">📖 Cara main & aturan</button></div>
+</section>
+
+<!-- ================= VS AI ================= -->
+<section id="s-ai" class="screen">
+  <button class="back" onclick="go('menu')">← Kembali</button>
+  <h2 class="h">🤖 Vs AI</h2>
+  <div class="panel">
+    <div class="lbl">TINGKAT KESULITAN</div>
+    <div class="seg" id="aiLevel"></div>
+    <div class="lbl" style="margin-top:16px">JUMLAH LAWAN</div>
+    <div class="seg" id="aiBots"></div>
+  </div>
+  <div class="panel"><div class="lbl">ATURAN</div><div id="aiSet"></div></div>
+  <button class="btn full" onclick="startLocal()">▶ MULAI MAIN</button>
+</section>
+
+<!-- ================= PRIVATE ================= -->
+<section id="s-private" class="screen">
+  <button class="back" onclick="go('menu')">← Kembali</button>
+  <h2 class="h">🔑 Private Room</h2>
+  <div class="panel">
+    <div class="lbl">BUAT ROOM BARU</div>
+    <p class="small mute" style="margin:0 0 12px">Kamu jadi host, atur peraturan, lalu bagikan kode ke teman.</p>
+    <button class="btn full" onclick="createRoom('private')">➕ BUAT ROOM</button>
+  </div>
+  <div class="panel">
+    <div class="lbl">GABUNG PAKAI KODE</div>
+    <div class="row">
+      <input id="codeIn" class="inp grow" maxlength="5" placeholder="KODE" style="text-transform:uppercase;letter-spacing:.25em;font-family:var(--fg);font-size:1.2rem">
+      <button class="btn blue" onclick="joinFromInput()">Gabung</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LOBBY ================= -->
+<section id="s-lobby" class="screen">
+  <div class="mtop">
+    <button class="ib" onclick="leave()">✕</button>
+    <div class="chip" id="lobbyMode"></div>
+    <button class="ib" id="chatBtnL" onclick="openChat()">💬<b class="bdg ct" id="chatDotL" style="display:none"></b></button>
+  </div>
+  <div id="lobbySearch">
+    <div class="radar"><i></i><i></i><i></i><div class="av" id="radarAv"></div></div>
+    <div class="search-t" id="searchTxt">MENCARI LAWAN…</div>
+    <div class="search-cd" id="searchCd"></div>
+    <p class="center small mute" id="searchSub"></p>
+  </div>
+  <div id="lobbyPrivate">
+    <div class="panel center">
+      <div class="lbl">KODE ROOM — BAGIKAN KE TEMAN</div>
+      <div class="code" id="lobbyCode"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="lbl" id="lobbyCount"></div>
+    <div class="slots" id="lobbySlots"></div>
+  </div>
+  <div id="lobbySetWrap" class="panel">
+    <div class="lbl">PENGATURAN ROOM</div>
+    <p class="small mute" id="lobbyNote" style="margin:0 0 4px"></p>
+    <div id="lobbySet"></div>
+  </div>
+  <button class="btn full" id="startBtn" onclick="startOnline()">▶ MULAI PERTANDINGAN</button>
+  <p class="center small mute" id="startHint"></p>
+</section>
+
+<!-- ================= MEJA GAME ================= -->
+<section id="s-game" class="screen stage">
+  <div class="rays"></div>
+  <div class="glow"></div>
+  <div class="wm">RIZCAPX</div>
+  <div class="frame"></div>
+  <div class="gtop">
+    <div class="pill" id="timerPill">⏱ 0:00</div>
+    <div class="ginfo" id="gInfo"></div>
+    <button class="gear" onclick="openModal('m-menu')">⚙</button>
+  </div>
+  <div class="arena" id="arena">
+    <div class="felt"></div>
+    <div id="seats"></div>
+    <div class="pilebox">
+      <div class="dring" id="dirRing"><i></i></div>
+      <div class="stack" id="drawPile" onclick="onDraw()"></div>
+      <div class="disc" id="discard"></div>
+    </div>
+    <div class="midinfo">
+      <div class="cchip" id="cchip"></div>
+      <div class="banner" id="banner"></div>
+      <div class="feed" id="feed"></div>
+    </div>
+  </div>
+  <div class="bottom">
+    <div class="dock">
+      <div class="mine">
+        <button class="chatfab" id="chatFab" onclick="openChat()">💬<span>CHAT</span><b class="dot" id="chatDot"></b></button>
+        <div class="meseat" id="meSeat"></div>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-col">
+          <button class="pbtn" id="drawBtn" onclick="onDraw()">AMBIL</button>
+          <button class="pbtn alt" id="passBtn" onclick="onPass()">LEWATI</button>
+        </div>
+        <button class="riz" id="rizBtn" onclick="onRiz()"><small>CALL</small>RIZ!</button>
+      </div>
+    </div>
+    <div class="hand" id="hand"><div class="hand-in" id="handIn"></div></div>
+  </div>
+</section>
+
+<!-- ================= MODALS ================= -->
+<div class="modal" id="m-color"><div class="box">
+  <h2 class="h">Pilih Warna</h2>
+  <div class="colors5">
+    <button style="background:radial-gradient(circle at 35% 30%,#ff8597,var(--R))" onclick="chooseColor('R')"></button>
+    <button style="background:radial-gradient(circle at 35% 30%,#82b6ff,var(--B))" onclick="chooseColor('B')"></button>
+    <button style="background:radial-gradient(circle at 35% 30%,#66e6aa,var(--G))" onclick="chooseColor('G')"></button>
+    <button style="background:radial-gradient(circle at 35% 30%,#ffe680,var(--Y))" onclick="chooseColor('Y')"></button>
+    <button style="background:radial-gradient(circle at 35% 30%,#cfa4ff,var(--P))" onclick="chooseColor('P')"></button>
+  </div>
+  <button class="btn ghost full" onclick="cancelPlay()">Batal</button>
+</div></div>
+
+<div class="modal" id="m-target"><div class="box">
+  <h2 class="h">⇆ Tukar dengan siapa?</h2>
+  <div class="plist" id="targetList"></div>
+  <button class="btn ghost full" style="margin-top:14px" onclick="cancelPlay()">Batal</button>
+</div></div>
+
+<div class="modal" id="m-menu"><div class="box">
+  <h2 class="h">⚙ Menu</h2>
+  <div class="stack2">
+    <button class="btn full" onclick="closeModal('m-menu')">▶ Lanjut Main</button>
+    <button class="btn ghost full" id="mSfx" onclick="toggleSfx()">🔊 Efek suara: ON</button>
+    <button class="btn ghost full" id="mMus" onclick="toggleMusic()">🎵 Musik: ON</button>
+    <button class="btn blue full" onclick="closeModal('m-menu');openModal('m-rules')">📖 Aturan</button>
+    <button class="btn ghost full" onclick="closeModal('m-menu');leave()">🚪 Keluar</button>
+  </div>
+</div></div>
+
+<div class="modal" id="m-round"><div class="box" id="roundBox"></div></div>
+<div class="modal" id="m-end"><div class="box" id="endBox"></div></div>
+
+<div class="modal" id="m-rules"><div class="box rules">
+  <h2 class="h">📖 Aturan Rizcapx Card</h2>
+  <div id="rulesBody"></div>
+  <button class="btn full" style="margin-top:16px" onclick="closeModal('m-rules')">MENGERTI</button>
+</div></div>
+
+<div class="sheet" id="chat">
+  <header><span>💬 Obrolan</span><button class="ib" onclick="closeChat()">✕</button></header>
+  <div class="msgs" id="msgs"></div>
+  <div class="quick" id="quick"></div>
+  <div class="send">
+    <input id="chatIn" class="inp grow" maxlength="200" placeholder="Tulis pesan…">
+    <button class="btn" onclick="sendChat()">Kirim</button>
+  </div>
+</div>
+
+<div id="fx"></div>
+<div id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
